@@ -136,7 +136,6 @@
       margin-top: 14px;
     }
 
-    /* ===== FORMAT STRUK SIAP PRINT (Thermal 58mm / 80mm / A4) ===== */
     /* ===== FORMAT STRUK SIAP PRINT ===== */
     .receipt-wrapper {
       display: flex;
@@ -154,7 +153,6 @@
       font-family: 'Segoe UI', Arial, sans-serif;
       font-size: 11.5px;
       line-height: 1.45;
-      /* Garis potong keliling (atas, kanan, bawah, kiri) */
       border: 1.5px dashed #334155;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
@@ -212,7 +210,6 @@
       word-break: normal;
       overflow-wrap: break-word;
     }
-    /* Agar Waktu Dibuat & Kategori tidak terpotong di tengah */
     #pWaktu, #pKategori, #pNomor {
       white-space: nowrap;
     }
@@ -246,7 +243,6 @@
     .history-table th { color: var(--primary); background: #f8fafc; }
 
     /* ===== PENGATURAN CETAK SEMPURNA ===== */
-    /* margin: 0 otomatis menghilangkan header (tanggal/judul) & footer (URL/1/1) browser */
     @page {
       margin: 0mm !important;
       size: auto;
@@ -268,7 +264,6 @@
         display: block !important;
       }
       .receipt {
-        /* Lebar 78mm pas untuk HVS (mudah digunting) dan seluruh teks muat 1 baris rapi */
         width: 78mm !important;
         border: 1.5px dashed #000000 !important;
         box-shadow: none !important;
@@ -480,8 +475,8 @@
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbz9IyixLECh-Q7TVrKFH2PBz0alhIHAeixbqitILMtOWD6-5apeEFU9n5531Cq7y0U5/exec';  
-let riwayatData = [];
+  const API_URL = 'https://script.google.com/macros/s/AKfycbz9IyixLECh-Q7TVrKFH2PBz0alhIHAeixbqitILMtOWD6-5apeEFU9n5531Cq7y0U5/exec';
+  let riwayatData = [];
 
   window.onload = function() {
     const now = new Date();
@@ -574,80 +569,67 @@ let riwayatData = [];
   }
 
   function simpanKeSheet() {
-  const status = document.getElementById('statusMsg');
-  status.innerHTML = '<span style="color:#475569;">⏳ Menyimpan ke Spreadsheet...</span>';
+    const status = document.getElementById('statusMsg');
+    status.innerHTML = '<span style="color:#475569;">⏳ Menyimpan ke Spreadsheet...</span>';
 
-  const payload = {
-    penyedia: document.getElementById('penyedia').value,
-    namaKonter: document.getElementById('namaKonter').value,
-    judulProduk: document.getElementById('judulProduk').value,
-    waktuDibuat: getWaktuFormatted(),
-    usernameStaf: document.getElementById('usernameStaf').value,
-    noPesanan: document.getElementById('noPesanan').value,
-    nomorTelepon: document.getElementById('nomorHp').value,
-    kategori: document.getElementById('kategori').value,
-    noRef: document.getElementById('noRef').value,
-    noSerial: document.getElementById('noSerial').value,
-    totalBayar: document.getElementById('nominal').value
-  };
+    const payload = {
+      penyedia: document.getElementById('penyedia').value,
+      namaKonter: document.getElementById('namaKonter').value,
+      judulProduk: document.getElementById('judulProduk').value,
+      waktuDibuat: getWaktuFormatted(),
+      usernameStaf: document.getElementById('usernameStaf').value,
+      noPesanan: document.getElementById('noPesanan').value,
+      nomorTelepon: document.getElementById('nomorHp').value,
+      kategori: document.getElementById('kategori').value,
+      noRef: document.getElementById('noRef').value,
+      noSerial: document.getElementById('noSerial').value,
+      totalBayar: document.getElementById('nominal').value
+    };
 
-  fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  })
-    .then(res => res.json())
-    .then(res => {
-      if (res.status === 'success') {
-        status.innerHTML = `<span style="color:#166534;">✅ ${res.message}</span>`;
-        muatRiwayat();
-      } else {
-        status.innerHTML = `<span style="color:#b91c1c;">❌ Gagal: ${res.message}</span>`;
-      }
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
     })
-    .catch(err => {
-      status.innerHTML = `<span style="color:#b91c1c;">❌ Koneksi gagal: ${err.message}</span>`;
-    });
-}
-
-    google.script.run
-      .withSuccessHandler(res => {
-        status.innerHTML = `<span style="color:#166534;">✅ ${res.message}</span>`;
-        muatRiwayat();
+      .then(res => res.json())
+      .then(res => {
+        if (res.status === 'success') {
+          status.innerHTML = `<span style="color:#166534;">✅ ${res.message}</span>`;
+          muatRiwayat();
+        } else {
+          status.innerHTML = `<span style="color:#b91c1c;">❌ Gagal: ${res.message}</span>`;
+        }
       })
-      .withFailureHandler(err => {
-        status.innerHTML = `<span style="color:#b91c1c;">❌ Gagal: ${err.message}</span>`;
-      })
-      .simpanStruk(payload);
+      .catch(err => {
+        status.innerHTML = `<span style="color:#b91c1c;">❌ Koneksi gagal: ${err.message}</span>`;
+      });
   }
 
   function muatRiwayat() {
-  fetch(API_URL + '?action=getRiwayat')
-    .then(res => res.json())
-    .then(json => {
-      riwayatData = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
-      const tbody = document.getElementById('tbodyRiwayat');
-      if (riwayatData.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;">Belum ada riwayat struk.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = riwayatData.map((r, i) => `
-        <tr>
-          <td>${r.waktuDibuat}</td>
-          <td>${r.namaKonter} (${r.penyedia})</td>
-          <td>${r.nomorTelepon}</td>
-          <td>${r.kategori}</td>
-          <td>Rp. ${formatRupiah(r.totalBayar)}</td>
-          <td><button class="btn btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="muatUlangStruk(${i})">Tampilkan</button></td>
-        </tr>
-      `).join('');
-    })
-    .catch(() => {
-      document.getElementById('tbodyRiwayat').innerHTML =
-        '<tr><td colspan="6" style="color:#b91c1c;">Gagal memuat riwayat. Cek API_URL & akses Anyone.</td></tr>';
-    });
-}
-      .getRiwayatStruk();
+    fetch(API_URL + '?action=getRiwayat')
+      .then(res => res.json())
+      .then(json => {
+        riwayatData = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+        const tbody = document.getElementById('tbodyRiwayat');
+        if (riwayatData.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;">Belum ada riwayat struk.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = riwayatData.map((r, i) => `
+          <tr>
+            <td>${r.waktuDibuat}</td>
+            <td>${r.namaKonter} (${r.penyedia})</td>
+            <td>${r.nomorTelepon}</td>
+            <td>${r.kategori}</td>
+            <td>Rp. ${formatRupiah(r.totalBayar)}</td>
+            <td><button class="btn btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="muatUlangStruk(${i})">Tampilkan</button></td>
+          </tr>
+        `).join('');
+      })
+      .catch(() => {
+        document.getElementById('tbodyRiwayat').innerHTML =
+          '<tr><td colspan="6" style="color:#b91c1c;">Gagal memuat riwayat. Cek API_URL & akses Anyone.</td></tr>';
+      });
   }
 
   function muatUlangStruk(idx) {
