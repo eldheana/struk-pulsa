@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Struk Pulsa & Paket HP</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 20px 12px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 16px 22px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header h1 { font-size: 1.15rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 11px; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 6px;
+    }
+    .input-group input { flex: 1; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-dark { background: #0f172a; color: #fff; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    /* ===== FORMAT STRUK SIAP PRINT (Thermal 58mm / 80mm / A4) ===== */
+    /* ===== FORMAT STRUK SIAP PRINT ===== */
+    .receipt-wrapper {
+      display: flex;
+      justify-content: center;
+      background: #e2e8f0;
+      padding: 16px;
+      border-radius: 10px;
+    }
+
+    .receipt {
+      width: 310px;
+      background: #fff;
+      padding: 16px 14px;
+      color: #111827;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 11.5px;
+      line-height: 1.45;
+      /* Garis potong keliling (atas, kanan, bawah, kiri) */
+      border: 1.5px dashed #334155;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .receipt-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .receipt-title {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .receipt-title .konter {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .receipt-title .produk {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .receipt-divider {
+      border-top: 1px dashed #64748b;
+      margin: 9px 0;
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .receipt-table td {
+      padding: 3px 0;
+      vertical-align: top;
+    }
+    .receipt-table .lbl {
+      width: 36%;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .receipt-table .sep {
+      width: 5%;
+      text-align: center;
+    }
+    .receipt-table .val {
+      width: 59%;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    /* Agar Waktu Dibuat & Kategori tidak terpotong di tengah */
+    #pWaktu, #pKategori, #pNomor {
+      white-space: nowrap;
+    }
+
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .receipt-footer {
+      text-align: center;
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 10px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+    .history-table th, .history-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 6px;
+      text-align: left;
+    }
+    .history-table th { color: var(--primary); background: #f8fafc; }
+
+    /* ===== PENGATURAN CETAK SEMPURNA ===== */
+    /* margin: 0 otomatis menghilangkan header (tanggal/judul) & footer (URL/1/1) browser */
+    @page {
+      margin: 0mm !important;
+      size: auto;
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .container { max-width: 100% !important; margin: 0 !important; }
+      .layout { display: block !important; }
+      .card { box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+      .receipt-wrapper {
+        background: #fff !important;
+        padding: 8mm !important;
+        display: block !important;
+      }
+      .receipt {
+        /* Lebar 78mm pas untuk HVS (mudah digunting) dan seluruh teks muat 1 baris rapi */
+        width: 78mm !important;
+        border: 1.5px dashed #000000 !important;
+        box-shadow: none !important;
+        padding: 4.5mm !important;
+        margin: 0 !important;
+        page-break-inside: avoid;
+      }
+      .receipt-table { font-size: 10.5px !important; }
+      #pWaktu, #pKategori, #pNomor {
+        white-space: nowrap !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header no-print">
+    <h1>🧾 Aplikasi Struk Pulsa & Paket HP</h1>
+    <button class="btn btn-outline" style="background:#fff;" onclick="buatSemuaAcak()">🎲 Acak Semua Nomor</button>
+  </div>
+
+  <div class="layout">
+    <!-- FORM INPUT -->
+    <div class="card no-print">
+      <h2>Input Data Struk</h2>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Penyedia / Logo Struk</label>
+          <select id="penyedia" onchange="updatePreview()">
+            <option value="Mitra Shopee" selected>Mitra Shopee</option>
+            <option value="FastPay">FastPay</option>
+            <option value="LinkAja">LinkAja</option>
+            <option value="BRILink">BRILink</option>
+            <option value="DANA Bisnis">DANA Bisnis</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nama Konter / Toko</label>
+          <input type="text" id="namaKonter" value="Fajar Baru" oninput="updatePreview()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Tanggal</label>
+          <input type="date" id="tanggal" oninput="updatePreview()">
+        </div>
+        <div class="field">
+          <label>Waktu / Jam (HH:MM:SS)</label>
+          <input type="time" id="jam" step="1" oninput="updatePreview()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Kategori Pulsa / Paket</label>
+          <select id="kategori" onchange="otomatisJudul(); updatePreview();">
+            <option value="Pulsa Telkomsel" selected>Pulsa Telkomsel</option>
+            <option value="Paket Data Telkomsel">Paket Data Telkomsel</option>
+            <option value="Pulsa Indosat">Pulsa Indosat</option>
+            <option value="Paket Data Indosat">Paket Data Indosat</option>
+            <option value="Pulsa XL / Axis">Pulsa XL / Axis</option>
+            <option value="Paket Data XL / Axis">Paket Data XL / Axis</option>
+            <option value="Pulsa Tri (3)">Pulsa Tri (3)</option>
+            <option value="Pulsa Smartfren">Pulsa Smartfren</option>
+            <option value="Token PLN">Token PLN</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nominal Pulsa (Rp)</label>
+          <input type="number" id="nominal" value="100000" step="1000" oninput="otomatisJudul(); updatePreview();">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Nomor Telepon / HP</label>
+          <input type="text" id="nomorHp" value="081236420547" oninput="updatePreview()">
+        </div>
+        <div class="field">
+          <label>Username Staf</label>
+          <input type="text" id="usernameStaf" value="Admin" oninput="updatePreview()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Judul Produk (Tampil di Atas Struk)</label>
+        <input type="text" id="judulProduk" value="Telkomsel 100.000" oninput="updatePreview()">
+      </div>
+
+      <div class="field">
+        <label>No. Pesanan (Acak)</label>
+        <div class="input-group">
+          <input type="text" id="noPesanan" oninput="updatePreview()">
+          <button type="button" class="btn btn-outline" onclick="acakPesanan()">Acak</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>No. Ref (Acak)</label>
+        <div class="input-group">
+          <input type="text" id="noRef" oninput="updatePreview()">
+          <button type="button" class="btn btn-outline" onclick="acakRef()">Acak</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>No. Serial (Acak)</label>
+        <div class="input-group">
+          <input type="text" id="noSerial" oninput="updatePreview()">
+          <button type="button" class="btn btn-outline" onclick="acakSerial()">Acak</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-success" onclick="simpanKeSheet()">💾 Simpan ke Spreadsheet</button>
+        <button type="button" class="btn btn-dark" onclick="window.print()">🖨️ Print Struk</button>
+      </div>
+      <div id="statusMsg" style="margin-top:10px; font-size:0.84rem;"></div>
+    </div>
+
+    <!-- PREVIEW STRUK SIAP PRINT -->
+    <div class="card">
+      <h2 class="no-print">Preview Struk (Siap Print)</h2>
+      <div class="receipt-wrapper">
+        <div class="receipt" id="areaStruk">
+          <div class="receipt-logo" id="pLogo"></div>
+          <div class="receipt-title">
+            <div class="konter" id="pKonter">Fajar Baru</div>
+            <div class="produk" id="pProduk">Telkomsel 100.000</div>
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <table class="receipt-table">
+            <tr>
+              <td class="lbl">Waktu Dibuat</td>
+              <td class="sep">:</td>
+              <td class="val" id="pWaktu">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Username Staf</td>
+              <td class="sep">:</td>
+              <td class="val" id="pStaf">Admin</td>
+            </tr>
+            <tr>
+              <td class="lbl">No. Pesanan</td>
+              <td class="sep">:</td>
+              <td class="val" id="pPesanan">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Nomor Telepon</td>
+              <td class="sep">:</td>
+              <td class="val" id="pNomor">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Kategori</td>
+              <td class="sep">:</td>
+              <td class="val" id="pKategori">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">No. Ref</td>
+              <td class="sep">:</td>
+              <td class="val" id="pRef">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">No. Serial</td>
+              <td class="sep">:</td>
+              <td class="val" id="pSerial">-</td>
+            </tr>
+          </table>
+
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-total">
+            <span>Total Bayar</span>
+            <span id="pTotal">Rp. 100.000</span>
+          </div>
+
+          <div class="receipt-divider"></div>
+          <div class="receipt-footer">Terima kasih atas transaksi Anda</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIWAYAT STRUK DARI SPREADSHEET -->
+  <div class="card no-print" style="margin-top:18px;">
+    <h2>Riwayat Struk (dari Spreadsheet DATA_STRUK)</h2>
+    <div style="overflow-x:auto;">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Konter / Penyedia</th>
+            <th>Nomor HP</th>
+            <th>Kategori</th>
+            <th>Total</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyRiwayat">
+          <tr><td colspan="6" style="color:#64748b;">Memuat riwayat...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbz9IyixLECh-Q7TVrKFH2PBz0alhIHAeixbqitILMtOWD6-5apeEFU9n5531Cq7y0U5/exec';  
+let riwayatData = [];
+
+  window.onload = function() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    document.getElementById('tanggal').value = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('jam').value = now.toTimeString().slice(0, 8);
+
+    buatSemuaAcak();
+    muatRiwayat();
+  };
+
+  function randomDigits(len) {
+    let s = '';
+    for (let i = 0; i < len; i++) s += Math.floor(Math.random() * 10);
+    return s;
+  }
+
+  function acakPesanan() {
+    document.getElementById('noPesanan').value = 'APC' + randomDigits(18);
+    updatePreview();
+  }
+
+  function acakRef() {
+    document.getElementById('noRef').value = randomDigits(20);
+    updatePreview();
+  }
+
+  function acakSerial() {
+    document.getElementById('noSerial').value = '0' + randomDigits(19);
+    updatePreview();
+  }
+
+  function buatSemuaAcak() {
+    acakPesanan();
+    acakRef();
+    acakSerial();
+  }
+
+  function formatRupiah(num) {
+    const n = parseInt(num, 10) || 0;
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function otomatisJudul() {
+    const kat = document.getElementById('kategori').value.replace(/^Pulsa\s+|^Paket Data\s+/i, '');
+    const nom = formatRupiah(document.getElementById('nominal').value);
+    document.getElementById('judulProduk').value = `${kat} ${nom}`;
+  }
+
+  function getLogoSvg(penyedia) {
+    const storeIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9M9 20v-6h6v6"/></svg>`;
+    if (penyedia === 'FastPay') {
+      return `<span style="color:#0284c7; display:flex; align-items:center; gap:6px;">${storeIcon} <b>FastPay</b></span>`;
+    }
+    if (penyedia === 'LinkAja') {
+      return `<span style="color:#dc2626; display:flex; align-items:center; gap:6px;">${storeIcon} <b>LinkAja</b></span>`;
+    }
+    if (penyedia === 'BRILink') {
+      return `<span style="color:#1d4ed8; display:flex; align-items:center; gap:6px;">${storeIcon} <b>BRILink</b></span>`;
+    }
+    if (penyedia === 'DANA Bisnis') {
+      return `<span style="color:#0ea5e9; display:flex; align-items:center; gap:6px;">${storeIcon} <b>DANA Bisnis</b></span>`;
+    }
+    return `<span style="color:#111827; display:flex; align-items:center; gap:6px;">${storeIcon} <span>Mitra Shopee</span></span>`;
+  }
+
+  function getWaktuFormatted() {
+    const tgl = document.getElementById('tanggal').value;
+    const jam = document.getElementById('jam').value || '00:00:00';
+    if (!tgl) return jam;
+    const [y, m, d] = tgl.split('-');
+    return `${d}/${m}/${y} ${jam}`;
+  }
+
+  function updatePreview() {
+    const penyedia = document.getElementById('penyedia').value;
+    document.getElementById('pLogo').innerHTML = getLogoSvg(penyedia);
+    document.getElementById('pKonter').textContent = document.getElementById('namaKonter').value;
+    document.getElementById('pProduk').textContent = document.getElementById('judulProduk').value;
+    document.getElementById('pWaktu').textContent = getWaktuFormatted();
+    document.getElementById('pStaf').textContent = document.getElementById('usernameStaf').value;
+    document.getElementById('pPesanan').textContent = document.getElementById('noPesanan').value;
+    document.getElementById('pNomor').textContent = document.getElementById('nomorHp').value;
+    document.getElementById('pKategori').textContent = document.getElementById('kategori').value;
+    document.getElementById('pRef').textContent = document.getElementById('noRef').value;
+    document.getElementById('pSerial').textContent = document.getElementById('noSerial').value;
+    document.getElementById('pTotal').textContent = 'Rp. ' + formatRupiah(document.getElementById('nominal').value);
+  }
+
+  function simpanKeSheet() {
+  const status = document.getElementById('statusMsg');
+  status.innerHTML = '<span style="color:#475569;">⏳ Menyimpan ke Spreadsheet...</span>';
+
+  const payload = {
+    penyedia: document.getElementById('penyedia').value,
+    namaKonter: document.getElementById('namaKonter').value,
+    judulProduk: document.getElementById('judulProduk').value,
+    waktuDibuat: getWaktuFormatted(),
+    usernameStaf: document.getElementById('usernameStaf').value,
+    noPesanan: document.getElementById('noPesanan').value,
+    nomorTelepon: document.getElementById('nomorHp').value,
+    kategori: document.getElementById('kategori').value,
+    noRef: document.getElementById('noRef').value,
+    noSerial: document.getElementById('noSerial').value,
+    totalBayar: document.getElementById('nominal').value
+  };
+
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+    .then(res => res.json())
+    .then(res => {
+      if (res.status === 'success') {
+        status.innerHTML = `<span style="color:#166534;">✅ ${res.message}</span>`;
+        muatRiwayat();
+      } else {
+        status.innerHTML = `<span style="color:#b91c1c;">❌ Gagal: ${res.message}</span>`;
+      }
+    })
+    .catch(err => {
+      status.innerHTML = `<span style="color:#b91c1c;">❌ Koneksi gagal: ${err.message}</span>`;
+    });
+}
+
+    google.script.run
+      .withSuccessHandler(res => {
+        status.innerHTML = `<span style="color:#166534;">✅ ${res.message}</span>`;
+        muatRiwayat();
+      })
+      .withFailureHandler(err => {
+        status.innerHTML = `<span style="color:#b91c1c;">❌ Gagal: ${err.message}</span>`;
+      })
+      .simpanStruk(payload);
+  }
+
+  function muatRiwayat() {
+  fetch(API_URL + '?action=getRiwayat')
+    .then(res => res.json())
+    .then(json => {
+      riwayatData = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+      const tbody = document.getElementById('tbodyRiwayat');
+      if (riwayatData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;">Belum ada riwayat struk.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = riwayatData.map((r, i) => `
+        <tr>
+          <td>${r.waktuDibuat}</td>
+          <td>${r.namaKonter} (${r.penyedia})</td>
+          <td>${r.nomorTelepon}</td>
+          <td>${r.kategori}</td>
+          <td>Rp. ${formatRupiah(r.totalBayar)}</td>
+          <td><button class="btn btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="muatUlangStruk(${i})">Tampilkan</button></td>
+        </tr>
+      `).join('');
+    })
+    .catch(() => {
+      document.getElementById('tbodyRiwayat').innerHTML =
+        '<tr><td colspan="6" style="color:#b91c1c;">Gagal memuat riwayat. Cek API_URL & akses Anyone.</td></tr>';
+    });
+}
+      .getRiwayatStruk();
+  }
+
+  function muatUlangStruk(idx) {
+    const r = riwayatData[idx];
+    if (!r) return;
+    document.getElementById('penyedia').value = r.penyedia;
+    document.getElementById('namaKonter').value = r.namaKonter;
+    document.getElementById('judulProduk').value = r.judulProduk;
+    document.getElementById('usernameStaf').value = r.usernameStaf;
+    document.getElementById('noPesanan').value = r.noPesanan;
+    document.getElementById('nomorHp').value = r.nomorTelepon;
+    document.getElementById('kategori').value = r.kategori;
+    document.getElementById('noRef').value = r.noRef;
+    document.getElementById('noSerial').value = r.noSerial;
+    document.getElementById('nominal').value = r.totalBayar;
+    updatePreview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
